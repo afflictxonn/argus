@@ -93,6 +93,7 @@
 
       function onState(cur) {
         if (!cur || !cur.track) return;
+        if ((cur.track.art || '') !== lastArt) onTrack(cur); // capa chegou depois (Wallpaper Engine)
         playBtn.textContent = cur.playing ? '❚❚' : '▶';
         src.textContent = (SOURCE_NAME[cur.source] || cur.source) + (cur.playing ? ' · tocando' : ' · pausado');
         body.classList.toggle('is-paused', !cur.playing);

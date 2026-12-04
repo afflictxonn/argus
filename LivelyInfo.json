@@ -1,0 +1,14 @@
+{
+  "AppVersion": "2.0.0.0",
+  "Title": "Vigil",
+  "Thumbnail": "preview.jpg",
+  "Preview": null,
+  "Desc": "Um olho gótico em ASCII que segue o cursor, com widgets personalizáveis.",
+  "Author": "afflictxonn",
+  "License": "MIT",
+  "Contact": "https://github.com/afflictxonn/vigil",
+  "Type": 2,
+  "FileName": "index.html",
+  "Arguments": null,
+  "IsAbsolutePath": false
+}

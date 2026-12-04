@@ -2,6 +2,19 @@
 
 Todas as mudanças relevantes do Vigil. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), versões em [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] — 2026-12-04
+
+### Adicionado
+- Integração com o **Wallpaper Engine**: `project.json` com propriedades (tema, caracteres, tamanho, glitch, pupila, olhar, cidade do clima, widgets, botão), áudio reativo, mídia do sistema (título, artista, capa, play/pause e posição, então a letra sincroniza sem precisar do Spotify), pausa e FPS do host
+- Integração com o **Lively**: `LivelyInfo.json`, áudio reativo e "tocando agora"
+- Pupila pulsa com os graves, batidas fortes causam glitch
+- Widget **Visualizador**: espectro em blocos ASCII, espelhado ou não
+- Imagem de preview para os hosts
+
+### Corrigido
+- A letra passa a sincronizar sozinha quando a posição da faixa chega depois da letra
+- A capa é atualizada quando chega depois do título (Wallpaper Engine)
+
 ## [0.3.0] — 2026-12-04
 
 ### Adicionado
@@ -32,6 +45,7 @@ Todas as mudanças relevantes do Vigil. Formato baseado em [Keep a Changelog](ht
 - 6 temas e 5 conjuntos de caracteres, configurações persistidas em localStorage
 - Servidor estático local sem dependências (`node server.js`)
 
+[0.4.0]: https://github.com/afflictxonn/vigil/releases/tag/v0.4.0
 [0.3.0]: https://github.com/afflictxonn/vigil/releases/tag/v0.3.0
 [0.2.0]: https://github.com/afflictxonn/vigil/releases/tag/v0.2.0
 [0.1.0]: https://github.com/afflictxonn/vigil/releases/tag/v0.1.0

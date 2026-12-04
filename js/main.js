@@ -45,7 +45,7 @@
   function frame(ts) {
     requestAnimationFrame(frame);
     if (paused || !renderer) { last = ts; return; }
-    const cap = V.settings.eye.fpsCap;
+    const cap = V.hostFps ? Math.min(V.hostFps, V.settings.eye.fpsCap || 1e9) : V.settings.eye.fpsCap;
     if (cap > 0 && ts - last < 1000 / cap - 2) return;
     const dt = Math.min(0.1, Math.max(0.001, (ts - last) / 1000));
     last = ts;

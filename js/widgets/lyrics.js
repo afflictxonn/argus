@@ -25,19 +25,19 @@
       let mode = 'none'; // synced | plain | none
       let idx = -2;
       let reqId = 0;
-      let dur = 0;
+      let found = null;  // letra da faixa atual
 
       const say = (msg) => { status.textContent = msg || ''; status.hidden = !msg; };
 
       async function onTrack(cur) {
         const my = ++reqId;
+        found = null;
         list.innerHTML = '';
         list.style.transform = '';
         lines = []; mode = 'none'; idx = -2;
         const t = cur && cur.track;
         ctx.el.classList.toggle('widget--idle', !!o.autohide && !t);
         if (!t) { say('em silêncio…'); return; }
-        dur = t.duration || 0;
         say('procurando a letra…');
         let res;
         try { res = await V.lyrics.get(t); }
@@ -45,6 +45,15 @@
         if (my !== reqId) return;
 
         if (res.instrumental) { say('♪ instrumental ♪'); return; }
+        found = res;
+        render();
+      }
+
+      function render() {
+        const res = found;
+        list.innerHTML = '';
+        list.style.transform = '';
+        lines = []; idx = -2;
         if (res.synced && res.synced.length && V.media.position() != null) {
           mode = 'synced';
           lines = res.synced.map((l) => ({ t: l.t, el: h('div', { class: 'ly__line', text: l.text }) }));
@@ -69,8 +78,12 @@
         if (mode === 'none') return;
         const pos = V.media.position();
         if (pos == null) return;
+        // a posição chegou depois da letra (comum no Wallpaper Engine): sincroniza
+        if (mode === 'plain' && found && found.synced && found.synced.length) { render(); return; }
         if (mode === 'plain') {
           // sem tempos: rola proporcionalmente ao progresso da faixa
+          const cur = V.media.current();
+          const dur = cur && cur.track && cur.track.duration;
           if (!dur) return;
           const max = Math.max(0, list.scrollHeight - box.clientHeight);
           list.style.transform = `translateY(${-Math.round(max * Math.min(1, pos / dur))}px)`;

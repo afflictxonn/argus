@@ -362,3 +362,8 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; text-align: cent
 .warn { color: #ffb36b; }
 .widget { transition: opacity .6s; }
 body:not(.editing) .widget--idle { opacity: 0; }
+
+/* visualizador */
+.viz { margin: 0; font: 1em/1 'Cascadia Mono', Consolas, monospace; color: var(--accent); text-shadow: 0 0 8px rgba(var(--accent-rgb), .55); text-align: center; white-space: pre; }
+.viz__hint { text-align: center; margin-top: .4em; }
+.viz__hint[hidden] { display: none; }
