@@ -34,6 +34,23 @@ O Vigil desenha um olho 3D esférico (esclera com veias, íris fibrosa, pupila, 
 - **Caracteres:** Clássico, Denso, Gótico (`†‡`), Blocos (`░▒▓█`) e Binário
 - **Ajustes:** tamanho do caractere, intensidade de glitch e veias, frequência de piscadas, escala, scanlines, limite de FPS e modo de olhar (seguir o mouse, vaguear ou encarar)
 
+## Widgets
+
+O olho é o wallpaper. Por cima dele ficam **widgets** que você pode ligar, desligar, arrastar, redimensionar e configurar.
+
+| Widget | O que mostra |
+|---|---|
+| **Relógio** | Hora em fonte gótica, data por extenso e fase da lua (com % iluminada). Aceita fuso horário e rótulo, então dá para ter vários relógios |
+| **Citação** | Versos de Poe, Augusto dos Anjos, Álvares de Azevedo, Baudelaire, Lovecraft e outros, alternando sozinhos. Aceita citações suas |
+| **Clima** | Temperatura, condição, máx./mín., sensação, umidade e vento via [Open-Meteo](https://open-meteo.com/) (sem chave de API) |
+| **Notas** | Um bloco de anotações salvo automaticamente |
+
+Todo widget também tem **escala**, **opacidade do fundo** e **moldura** (com ou sem).
+
+**Para editar:** abra as configurações (botão `✠` no canto inferior direito ou tecla `S`), vá em *Widgets* e clique em **Mover / redimensionar** (ou aperte `E`). Arraste pela barra superior e redimensione pelo canto inferior direito. Um duplo clique nesse canto volta à altura automática. Posições ficam salvas em fração da tela, então o layout se adapta a outras resoluções.
+
+Dá para **exportar e importar** todas as configurações em JSON na aba *Sobre*.
+
 ## Como rodar
 
 Não há build nem dependências: é HTML, CSS e JavaScript puros.
@@ -52,9 +69,13 @@ Abra **http://127.0.0.1:5173**. Em tela cheia (`F`) já funciona como wallpaper.
 
 | Tecla | Ação |
 |---|---|
+| `S` | Abrir/fechar configurações |
+| `E` | Modo de edição dos widgets |
+| `H` | Esconder/mostrar widgets |
 | `F` | Tela cheia |
 | `G` | Rajada de glitch |
 | Clique | Assusta o olho |
+| `Esc` | Fecha o painel e sai da edição |
 
 ## Como funciona (técnico)
 
@@ -69,8 +90,28 @@ As veias são **isolinhas de ruído com domain warping**. A distância até a is
 js/
 ├── core/      util.js (eventos, DOM) · store.js (configurações em localStorage)
 ├── eye/       shaders.js · renderer.js · brain.js (comportamento) · themes.js
+├── widgets/   manager.js (layout, arrastar, redimensionar) · um arquivo por widget
+├── ui/        panel.js (painel de configurações com abas extensíveis)
 └── main.js    loop, resize, entrada
 server.js      servidor estático sem dependências (127.0.0.1:5173)
+```
+
+### Criando um widget
+
+Crie `js/widgets/meu-widget.js`, inclua no `index.html` e registre:
+
+```js
+Vigil.widgets.define('meu-widget', {
+  name: 'Meu widget',
+  description: 'Aparece no painel',
+  defaults: { w: 300, opts: { texto: 'olá' } },
+  options: [{ key: 'texto', label: 'Texto', type: 'text' }], // toggle | select | range | text | textarea
+  mount(body, opts, ctx) {
+    body.textContent = opts.texto;
+    const iv = setInterval(() => {}, 1000);
+    return { destroy: () => clearInterval(iv) };            // chamado ao remover/remontar
+  },
+});
 ```
 
 ## Versionamento

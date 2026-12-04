@@ -79,6 +79,13 @@
     V.emit('key', k);
   });
 
+  /* ---------- widgets ---------- */
+  const startWidgets = () => V.widgets && V.widgets.init();
+  // espera as fontes para medir os widgets corretamente
+  if (document.fonts && document.fonts.ready) {
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(startWidgets);
+  } else startWidgets();
+
   V.ready = true;
   V.emit('ready');
 })();

@@ -14,6 +14,9 @@
 <body>
   <canvas id="eye" aria-label="Olho em ASCII que segue o cursor"></canvas>
   <div id="fx" aria-hidden="true"></div>
+  <div id="widgets"></div>
+  <button id="gear" type="button" title="Configurações (S)" aria-label="Configurações">✠</button>
+  <aside id="panel" class="panel" hidden aria-label="Configurações"></aside>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <!-- núcleo -->
@@ -24,6 +27,14 @@
   <script src="js/eye/shaders.js"></script>
   <script src="js/eye/renderer.js"></script>
   <script src="js/eye/brain.js"></script>
+  <!-- widgets -->
+  <script src="js/widgets/manager.js"></script>
+  <script src="js/widgets/clock.js"></script>
+  <script src="js/widgets/quote.js"></script>
+  <script src="js/widgets/weather.js"></script>
+  <script src="js/widgets/notes.js"></script>
+  <!-- interface -->
+  <script src="js/ui/panel.js"></script>
   <!-- boot -->
   <script src="js/main.js"></script>
 </body>
