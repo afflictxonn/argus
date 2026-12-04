@@ -44,12 +44,38 @@ O olho é o wallpaper. Por cima dele ficam **widgets** que você pode ligar, des
 | **Citação** | Versos de Poe, Augusto dos Anjos, Álvares de Azevedo, Baudelaire, Lovecraft e outros, alternando sozinhos. Aceita citações suas |
 | **Clima** | Temperatura, condição, máx./mín., sensação, umidade e vento via [Open-Meteo](https://open-meteo.com/) (sem chave de API) |
 | **Notas** | Um bloco de anotações salvo automaticamente |
+| **Tocando agora** | Música atual com capa (tingida com o tema, em ASCII ou original), barra de progresso e controles |
+| **Letras** | Letra **sincronizada ao vivo**, com a linha atual centralizada e preenchida estilo karaokê |
 
 Todo widget também tem **escala**, **opacidade do fundo** e **moldura** (com ou sem).
 
 **Para editar:** abra as configurações (botão `✠` no canto inferior direito ou tecla `S`), vá em *Widgets* e clique em **Mover / redimensionar** (ou aperte `E`). Arraste pela barra superior e redimensione pelo canto inferior direito. Um duplo clique nesse canto volta à altura automática. Posições ficam salvas em fração da tela, então o layout se adapta a outras resoluções.
 
 Dá para **exportar e importar** todas as configurações em JSON na aba *Sobre*.
+
+## Música: Spotify e letras ao vivo
+
+As letras vêm do [LRCLIB](https://lrclib.net), um banco aberto de letras sincronizadas (formato LRC) que não pede chave. O Vigil procura pela faixa exata (título, artista, álbum e duração) e, se não achar, faz uma busca tolerante que remove coisas como "Remastered" e "feat.". Os resultados ficam em cache. Se a sincronia parecer adiantada ou atrasada, ajuste em *⚙ › Música › Ajuste de sincronia*.
+
+De onde vem a música atual (*⚙ › Música › Fonte*):
+
+| Fonte | Precisa de | Letras sincronizadas | Controles |
+|---|---|---|---|
+| **Spotify Web API** | App próprio no Spotify Developer (grátis, 2 min) e abrir via `http://127.0.0.1:5173` ou HTTPS | ✅ | ✅ (Premium) |
+| **Sistema** (Wallpaper Engine / Lively) | Nada: lê o que o Windows está tocando | ✅ no Wallpaper Engine | — |
+
+### Conectando o Spotify
+
+1. Rode `node server.js` e abra **http://127.0.0.1:5173**. O Spotify não aceita `localhost`, só o IP de loopback ou HTTPS.
+2. Em [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard), crie um app:
+   - **Redirect URI:** `http://127.0.0.1:5173/`. O painel mostra o endereço exato com um botão de copiar.
+   - **APIs:** marque *Web API*.
+3. Copie o **Client ID** e cole em *⚙ › Música › Client ID*.
+4. Clique em **Conectar ao Spotify** e autorize.
+
+O login usa **Authorization Code com PKCE**, o fluxo indicado para apps sem backend: não há *client secret*, e o token fica só no `localStorage` do seu navegador.
+
+> Apps em *Development Mode* só funcionam para contas adicionadas em *User Management* no dashboard. Tocar, pausar e pular exigem Spotify Premium.
 
 ## Como rodar
 
@@ -90,6 +116,7 @@ As veias são **isolinhas de ruído com domain warping**. A distância até a is
 js/
 ├── core/      util.js (eventos, DOM) · store.js (configurações em localStorage)
 ├── eye/       shaders.js · renderer.js · brain.js (comportamento) · themes.js
+├── media/     media.js (fontes de "tocando agora") · spotify.js (PKCE) · lyrics.js (LRCLIB)
 ├── widgets/   manager.js (layout, arrastar, redimensionar) · um arquivo por widget
 ├── ui/        panel.js (painel de configurações com abas extensíveis)
 └── main.js    loop, resize, entrada

@@ -267,3 +267,98 @@ body.editing .widget__grip {
 .keys td { padding: 4px 6px; }
 kbd { display: inline-block; min-width: 22px; padding: 1px 6px; text-align: center; border: 1px solid rgba(var(--accent-rgb), .5); background: rgba(0, 0, 0, .5); font: 12px var(--font-mono); }
 .panel a { color: var(--accent); }
+
+/* =========================================================
+   Tocando agora
+   ========================================================= */
+.np { display: flex; gap: 1em; align-items: center; }
+.widget--nowplaying .widget__body.is-empty .np { display: none; }
+.widget--nowplaying .widget__body:not(.is-empty) .np__empty { display: none; }
+.np__empty { text-align: center; padding: .4em 0; }
+.np__silence { font-family: var(--font-gothic); font-size: 1.6em; color: var(--accent); }
+
+.np__cover { position: relative; flex: none; width: 6.6em; height: 6.6em; overflow: hidden; border: 1px solid rgba(var(--accent-rgb), .35); background: #000; }
+.np__cover.no-art { background: repeating-linear-gradient(45deg, rgba(var(--accent-rgb), .12) 0 4px, transparent 4px 8px); }
+.np__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.np__cover.no-art .np__img { display: none; }
+.np__cover--tinted .np__img { filter: grayscale(1) contrast(1.35) brightness(.9); }
+.np__cover--tinted::after { content: ''; position: absolute; inset: 0; background: var(--accent); mix-blend-mode: multiply; opacity: .85; }
+.np__cover--tinted::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px);
+}
+.np__ascii { display: none; }
+.np__cover--ascii { background: #000; display: grid; place-items: center; }
+.np__cover--ascii .np__img { display: none; }
+.np__cover--ascii .np__ascii {
+  display: block; margin: 0; font: bold 0.39em/0.8 'Cascadia Mono', Consolas, monospace; letter-spacing: .05em;
+  color: var(--accent); text-shadow: 0 0 4px rgba(var(--accent-rgb), .6);
+}
+.np__cover--none { display: none; }
+
+.np__meta { flex: 1; min-width: 0; }
+.np__src { font: .68em var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--accent); margin-bottom: .2em; }
+.np__title { font-family: var(--font-serif); font-weight: 600; font-size: 1.35em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np__artist { font-family: var(--font-serif); font-style: italic; font-size: 1.05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np__album { font: .72em var(--font-mono); opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: .15em; }
+.np__progress { margin-top: .55em; }
+.np__track { height: 2px; background: rgba(255,255,255,.12); position: relative; }
+.np__fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); box-shadow: 0 0 8px var(--accent); transition: width .25s linear; }
+.np__fill::after { content: ''; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; background: var(--accent); transform: rotate(45deg); }
+.np__times { display: flex; justify-content: space-between; font: .68em var(--font-mono); opacity: .6; margin-top: .35em; }
+.np__controls { display: flex; gap: .4em; margin-top: .35em; }
+.np__controls[hidden] { display: none; }
+.np__btn { background: none; border: 1px solid rgba(var(--accent-rgb), .35); color: var(--base); font-size: .8em; width: 2.4em; height: 1.9em; cursor: pointer; }
+.np__btn:hover { border-color: var(--accent); color: var(--accent); }
+.is-paused .np__cover { opacity: .55; }
+
+/* =========================================================
+   Letras
+   ========================================================= */
+.widget--lyrics .widget__body { position: relative; }
+.ly {
+  position: relative; height: 100%; min-height: 6em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 28%, #000 72%, transparent);
+          mask-image: linear-gradient(180deg, transparent, #000 28%, #000 72%, transparent);
+}
+.ly--left { text-align: left; } .ly--center { text-align: center; } .ly--right { text-align: right; }
+.ly__list { transition: transform .55s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.ly__line {
+  --p: 0%;
+  padding: .18em 0; font-size: 1.05em; line-height: 1.3;
+  opacity: .28; filter: blur(.6px);
+  transition: opacity .4s, filter .4s, font-size .35s, color .4s;
+}
+.ly--serif .ly__line { font-family: var(--font-serif); }
+.ly--gothic .ly__line { font-family: var(--font-gothic); letter-spacing: .02em; }
+.ly--mono .ly__line { font-family: var(--font-mono); font-size: .95em; }
+.ly__line.near { opacity: .5; filter: none; }
+.ly__line.active {
+  opacity: 1; filter: none; font-size: 1.45em;
+  color: var(--base);
+  background: linear-gradient(90deg, var(--accent) var(--p), var(--base) var(--p));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), .45));
+}
+.ly__line--plain { opacity: .75; filter: none; font-size: 1em; }
+.ly__status {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--font-serif); font-style: italic; font-size: 1.1em; opacity: .55;
+}
+.ly__status[hidden] { display: none; }
+
+/* painel: música */
+.status { font-size: 12px; letter-spacing: .12em; opacity: .7; }
+.status--on { color: #6fdc8c; opacity: 1; }
+.copyrow { display: flex; gap: 8px; align-items: center; }
+.copyrow code { flex: 1; padding: 7px 9px; background: rgba(0,0,0,.55); border: 1px dashed rgba(var(--accent-rgb), .35); font: 12px var(--font-mono); overflow-x: auto; white-space: nowrap; user-select: all; }
+.howto { margin-top: 8px; border: 1px solid rgba(var(--accent-rgb), .2); padding: 8px 10px; background: rgba(0,0,0,.3); }
+.howto summary { cursor: pointer; color: var(--accent); }
+.howto ol { padding-left: 18px; margin: 8px 0; }
+.howto li { margin: 4px 0; }
+.howto em { color: var(--accent); font-style: normal; }
+.warn { color: #ffb36b; }
+.widget { transition: opacity .6s; }
+body:not(.editing) .widget--idle { opacity: 0; }
