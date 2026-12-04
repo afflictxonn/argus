@@ -1,0 +1,10 @@
+{
+  "name": "vigil",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wallpaper animado: um olho gótico em ASCII que segue o cursor, com widgets personalizáveis.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

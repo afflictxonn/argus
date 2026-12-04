@@ -1,0 +1,82 @@
+<div align="center">
+
+# 𝔙𝔦𝔤𝔦𝔩
+
+**Um olho gótico em ASCII que observa você.**
+Wallpaper animado para navegador, Wallpaper Engine e Lively, renderizado em tempo real com WebGL.
+
+![Vigil — olho em ASCII](docs/eye.jpg)
+
+</div>
+
+---
+
+## O que é
+
+O Vigil desenha um olho 3D esférico (esclera com veias, íris fibrosa, pupila, pálpebras, cílios e pele) e o converte em caracteres ASCII, quadro a quadro, direto na GPU. O olho segue o cursor, pisca, reage ao que você faz e tem humor próprio.
+
+### O olho
+
+| Comportamento | Como funciona |
+|---|---|
+| **Segue o cursor** | Movimentos rápidos (sacadas) e micro-sacadas quando está fixo, como um olho de verdade |
+| **Pupila viva** | "Respira" (hippus), contrai rápido e dilata devagar, muda de humor sozinha de tempos em tempos |
+| **Reflexo à luz** | Passe o cursor sobre a pupila e ela se contrai |
+| **Ameaça** | Movimentos bruscos do mouse ou cliques contraem a pupila, avermelham as veias e disparam glitches |
+| **Fenda** | No modo `auto`, a pupila vira fenda vertical quando o olho se sente ameaçado. Também dá pra fixar `redonda` ou `fenda` |
+| **Piscadas** | Intervalos aleatórios, às vezes piscada dupla |
+| **Tédio e sono** | Sem mexer no mouse, o olho passa a vaguear. Depois de um tempo fica sonolento. Quando você volta, ele leva um susto |
+| **Glitch** | Faixas de linhas deslocadas, caracteres embaralhados e aberração cromática. Aperte `G` |
+
+### Personalização do olho
+
+- **Temas:** Carmesim, Brasa, Absinto, Abismo, Violeta e Osso
+- **Caracteres:** Clássico, Denso, Gótico (`†‡`), Blocos (`░▒▓█`) e Binário
+- **Ajustes:** tamanho do caractere, intensidade de glitch e veias, frequência de piscadas, escala, scanlines, limite de FPS e modo de olhar (seguir o mouse, vaguear ou encarar)
+
+## Como rodar
+
+Não há build nem dependências: é HTML, CSS e JavaScript puros.
+
+```bash
+git clone https://github.com/afflictxonn/vigil.git
+cd vigil
+node server.js        # ou: npm start
+```
+
+Abra **http://127.0.0.1:5173**. Em tela cheia (`F`) já funciona como wallpaper.
+
+> Abrir o `index.html` direto (file://) também funciona para o olho. O servidor local só é necessário para o login do Spotify.
+
+### Atalhos (navegador)
+
+| Tecla | Ação |
+|---|---|
+| `F` | Tela cheia |
+| `G` | Rajada de glitch |
+| Clique | Assusta o olho |
+
+## Como funciona (técnico)
+
+A renderização tem **duas passadas** em WebGL 1:
+
+1. **Olho → textura de células.** Um fragment shader roda numa textura do tamanho da grade de caracteres (ex.: 229×82), um texel por célula. Para o centro de cada célula ele calcula a normal de uma esfera, rotaciona pelo olhar (yaw/pitch) e decide se ali há íris, pupila, esclera, pálpebra ou pele. Grava a **luminância** (que escolhe o glifo) e o **"sangue"** (mistura entre a cor base e a cor de destaque).
+2. **Células → glifos.** Um segundo shader, em tela cheia, descobre a célula de cada pixel, lê o texel, escolhe o glifo num **atlas** gerado em runtime com canvas 2D e aplica glitch, cintilação e scanlines.
+
+As veias são **isolinhas de ruído com domain warping**. A distância até a isolinha é dividida pelo gradiente, o que mantém as linhas finas e com largura constante. Elas ficam no espaço do globo ocular, então acompanham a rotação do olho.
+
+```
+js/
+├── core/      util.js (eventos, DOM) · store.js (configurações em localStorage)
+├── eye/       shaders.js · renderer.js · brain.js (comportamento) · themes.js
+└── main.js    loop, resize, entrada
+server.js      servidor estático sem dependências (127.0.0.1:5173)
+```
+
+## Versionamento
+
+O projeto segue [SemVer](https://semver.org/lang/pt-BR/). Cada mudança relevante ganha uma **tag** (`vX.Y.Z`). Veja o [CHANGELOG](CHANGELOG.md).
+
+## Licença
+
+[MIT](LICENSE)
