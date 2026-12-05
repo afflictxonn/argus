@@ -20,7 +20,6 @@ Primeira versão estável, agora com o nome **Argus**.
 - Seletor de cor próprio (área de saturação/brilho, matiz, hexadecimal, conta-gotas, cores dos temas e recentes)
 - Menus de seleção próprios, com prévia das fontes e dos conjuntos de caracteres e navegação pelo teclado
 - Controles de música com ícones (play/pause em destaque) e miniaturas em ASCII no seletor de design do olho
-
 - Personalização completa de cada widget: âncora em 9 pontos da tela ou posição livre, tamanho, opacidade, fonte (incluindo fontes instaladas), peso, alinhamento, espaçamento, cor do texto e de destaque, sombra, estilo/cor/opacidade/desfoque do fundo, cantos, espaçamento interno e borda
 - "Aplicar a todos" copia o estilo de um widget para os demais; "Padrão" volta o estilo ao original
 - Posição do olho ajustável (controles ou arrastando no modo de edição)
@@ -45,7 +44,7 @@ Primeira versão estável, agora com o nome **Argus**.
 - Seção "Letra em tela cheia" reorganizada, com miniaturas para o tipo de fundo
 - Olho redesenhado de forma mais simples: íris lisa, um único brilho e só o contorno das pálpebras (sem fibras, veias, cílios, poros ou rugas)
 - Novo conjunto de caracteres **Mínimo** (`.:-=+*#`) como padrão; caractere 13px, glitch 15% e scanlines desligadas por padrão
-- Fonte padrão passa a ser a **Inter** (sans); a gótica continua disponível como opção no relógio e nas letras
+- Fonte padrão passa a ser a **Inter** (sans); a gótica continua disponível como opção de fonte em qualquer widget
 - Widgets minimalistas: fundo translúcido com cantos arredondados, sem bordas, cantoneiras ou brilhos; rótulos discretos
 - Configurações salvas que ainda estavam nos padrões antigos são migradas automaticamente
 
