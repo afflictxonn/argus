@@ -3,10 +3,13 @@
  * Passo 1 (eye): roda numa textura de cols×rows (1 texel = 1 célula de caractere).
  *   Calcula, para o centro de cada célula, um olho 3D esférico e grava:
  *     R = luminância (escolhe o glifo)   G = "sangue" (mistura base→accent)
- *   Dois designs, escolhidos por uStyle:
+ *   Três designs, escolhidos por uStyle:
  *     0 = Clássico: minimalista (íris lisa, um brilho, só o contorno das pálpebras)
  *     1 = Beast: íris enorme com estrias vermelhas, anel escuro no limbo, pupila
  *         dilatada e brilhante, esclera injetada e pele texturizada
+ *     2 = Ghoul: esclera negra e lustrosa, íris vermelha em anéis concêntricos,
+ *         pupila em alvo e veias vermelhas que saem da íris e pulsam
+ *   Em volta do olho (uAround, vale para todos): veias, tentáculos, rachaduras ou chamas.
  * Passo 2 (ascii): tela cheia. Para cada pixel descobre a célula, lê o texel do
  *   passo 1, escolhe o glifo no atlas e pinta — com glitch, scanlines e cintilação.
  */
@@ -48,6 +51,8 @@ uniform float uStyle;    // 0 clássico, 1 beast
 uniform float uIris;     // escala da íris
 uniform float uLid;      // abertura máxima das pálpebras
 uniform float uVignette; // força da vinheta em volta do olho
+uniform float uAround;   // 0 nada, 1 veias, 2 tentáculos, 3 rachaduras, 4 chamas
+uniform float uAroundAmt;// quantidade/alcance do efeito em volta
 
 const mat2 ROT = mat2(1.6, 1.2, -1.2, 1.6);
 float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * noise(p); p = ROT * p; a *= 0.5; } return v; }
@@ -61,21 +66,38 @@ float isoDist(vec2 p){
 vec3 rotY(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
 vec3 rotX(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(v.x, v.y * c - v.z * s, v.y * s + v.z * c); }
 float gauss(float x, float w){ return exp(-(x * x) / (w * w)); }
+// raios sinuosos que nascem em r0 e afinam até sumir (veias)
+//   ang: ângulo 0..1   r: raio que mede o comprimento   rw: raio "real" para a largura
+//   warp: quanto cada raio serpenteia (em setores)
+float rays(float ang, float r, float rw, float r0, float n, float seed, float len, float w0, float warp){
+  n = floor(n);
+  vec2 cs = vec2(cos(ang * 6.2832), sin(ang * 6.2832));
+  float a = ang * n + (fbm(cs * 1.7 + vec2(r * 0.8 + seed, seed * 0.37)) - 0.5) * warp
+          + (noise(cs * n * 0.16 + vec2(r * 6.0 + seed, 0.0)) - 0.5) * 0.35 * warp;
+  float id = mod(floor(a), n);
+  float f = fract(a) - 0.5 + (hash(vec2(id, seed)) - 0.5) * 0.4;
+  float k = (r - r0) / (len * (0.35 + 0.65 * hash(vec2(id + 7.0, seed))));
+  float d = abs(f) * 6.2832 / n * rw;
+  float w = w0 * (1.0 - 0.8 * clamp(k, 0.0, 1.0));
+  return smoothstep(w, w * 0.35, d) * step(0.0, k) * (1.0 - smoothstep(0.75, 1.0, k));
+}
 
 void main(){
   vec2 cell = floor(gl_FragCoord.xy);
   vec2 px = (cell + 0.5) * uCell;
   vec2 sp = (px - 0.5 * uScreen) / (0.5 * uScreen.y);
   vec2 p = (sp - uOffset) / uScale;
-  bool beast = uStyle > 0.5;
+  bool ghoul = uStyle > 1.5;
+  bool beast = uStyle > 0.5 && !ghoul;
+  bool big = uStyle > 0.5;   // Beast e Ghoul: olho mais aberto, brilho pequeno
 
   /* ---------------- pálpebras (amêndoa) ---------------- */
   float W  = 1.55;
   float t  = p.x / W;
   float tt = clamp(1.0 - t * t, 0.0, 1.0);
-  float hUp = (beast ? 0.70 : 0.62) * uLid;
-  float hLo = (beast ? 0.50 : 0.46) * uLid;
-  float upOpen = hUp * pow(tt, beast ? 0.62 : 0.75) + uGaze.y * 0.14 * tt;
+  float hUp = (ghoul ? 0.74 : big ? 0.70 : 0.62) * uLid;
+  float hLo = (ghoul ? 0.55 : big ? 0.50 : 0.46) * uLid;
+  float upOpen = hUp * pow(tt, ghoul ? 0.55 : big ? 0.62 : 0.75) + uGaze.y * 0.14 * tt;
   float loOpen = -hLo * pow(tt, 0.85) + uGaze.y * 0.05 * tt;
   float closed = loOpen * 0.72;
   float upper = mix(closed, upOpen, uOpen);
@@ -90,14 +112,15 @@ void main(){
   vec3 n = vec3(p / R, 0.0);
   n.z = sqrt(max(0.0, 1.0 - dot(n.xy, n.xy)));
   vec3 nl = rotX(rotY(n, -uGaze.x), uGaze.y);     // normal no espaço do olho
-  float irisA = (beast ? 0.47 : 0.40) * uIris;
+  float irisA = (beast ? 0.47 : ghoul ? 0.25 : 0.40) * uIris;
   float ir = acos(clamp(nl.z, -1.0, 1.0)) / irisA; // 0 centro .. 1 limbo
   vec2 q = nl.xy / sin(irisA);
   float phi = atan(nl.y, nl.x);
   float front = step(0.0, nl.z);
 
-  // pupila: redonda -> fenda vertical (a Beast vive dilatada)
-  float pr = beast ? mix(0.34, 0.82, clamp(uPupil, 0.0, 1.0)) : mix(0.18, 0.80, clamp(uPupil, 0.0, 1.0));
+  // pupila: redonda -> fenda vertical (a Beast vive dilatada; a Ghoul é um alvo pequeno)
+  float pc = clamp(uPupil, 0.0, 1.0);
+  float pr = beast ? mix(0.34, 0.82, pc) : ghoul ? mix(0.24, 0.46, pc) : mix(0.18, 0.80, pc);
   vec2 ps = pr * vec2(mix(1.0, 0.17, uSlit), mix(1.0, 1.22, uSlit));
   vec2 pq = q / ps;
   float dp = length(pq);
@@ -107,7 +130,33 @@ void main(){
   vec3 L = normalize(vec3(-0.45, 0.55, 0.9));
   float irisLum, irisHue, sclLum, sclHue;
 
-  if (!beast) {
+  if (ghoul) {
+    // kakugan: íris pequena e incandescente, anel escuro em volta da pupila e núcleo aceso
+    vec2 cs = vec2(cos(phi), sin(phi));
+    float fib = 0.5 + 0.5 * sin(phi * 40.0 + fbm(cs * 4.0 + ir * 2.0 + uSeed) * 8.0);
+    irisLum = 0.76 + 0.16 * fib * smoothstep(0.35, 0.75, ir);
+    irisLum *= 1.0 - 0.45 * gauss(ir - 0.66, 0.06);                        // anel concêntrico mais escuro
+    irisLum = max(irisLum, gauss(ir - 0.88, 0.06));                        // aro aceso
+    irisLum *= 1.0 - 0.95 * smoothstep(0.50, 0.62, dp) * (1.0 - smoothstep(1.0, 1.15, dp)); // anel escuro da pupila
+    irisLum = max(irisLum, 1.0 - smoothstep(0.32, 0.50, dp));              // núcleo incandescente
+    irisHue = 1.0 - 0.30 * (1.0 - smoothstep(0.0, 0.40, dp));              // o núcleo puxa para o claro
+    // esclera preta como vidro: vazia, só um reflexo no alto
+    vec2 gd = (p - vec2(-0.55, 0.30)) * vec2(0.7, 1.5);
+    sclLum = 0.01 + 0.30 * exp(-dot(gd, gd) / 0.03);
+    sclHue = 0.5;
+    // brilho vermelho em volta da íris
+    float halo = 0.34 * exp(-max(ir - 1.0, 0.0) * 8.0) * (0.85 + 0.15 * sin(uTime * 2.4)) * (1.0 + 0.5 * uThreat);
+    // veias finas e tortas que saem da íris e se ramificam
+    float rq = length(q);
+    float aq = atan(q.y, q.x) / 6.2832 + 0.5;
+    float rw = rq * sin(irisA) * R;
+    float vein = rays(aq, rq, rw, 0.95, 9.0 + 7.0 * uVeins, uSeed, 1.6 + 2.6 * uVeins, 0.022, 0.6);
+    vein = max(vein, 0.8 * rays(aq, rq, rw, 1.6, 22.0, uSeed + 3.1, 0.9 + 1.4 * uVeins, 0.015, 1.0));
+    vein *= clamp(0.85 + 0.15 * sin(uTime * 2.4 - rq * 1.5) + uThreat * 0.4, 0.0, 1.3);
+    float glow = max(halo, vein * 0.82);
+    sclLum = max(sclLum, glow);
+    sclHue = mix(sclHue, 1.0, smoothstep(0.03, 0.15, glow));
+  } else if (!beast) {
     // íris: gradiente radial liso com o limbo escurecido
     irisLum = mix(0.78, 0.48, smoothstep(0.15, 1.0, ir));
     irisLum *= 1.0 - 0.55 * smoothstep(0.80, 1.0, ir);
@@ -142,7 +191,7 @@ void main(){
   }
 
   float irisMask  = (1.0 - smoothstep(0.96, 1.04, ir)) * front;
-  float pupilMask = (1.0 - smoothstep(0.92, 1.0, dp)) * irisMask;
+  float pupilMask = ghoul ? 0.0 : (1.0 - smoothstep(0.92, 1.0, dp)) * irisMask; // a Ghoul desenha a pupila na íris
   float eLum = mix(sclLum, irisLum, irisMask);
   float eHue = mix(sclHue, irisHue, irisMask);
 
@@ -159,8 +208,8 @@ void main(){
   // brilho na córnea
   vec3 g = rotY(rotX(vec3(0.0, 0.0, 1.0), -uGaze.y), uGaze.x);
   vec2 ic = g.xy * R;
-  vec2 h1 = p - (ic + (beast ? vec2(-0.02, 0.03) : vec2(-0.12, 0.14)));
-  float spec = exp(-dot(h1, h1) / (beast ? 0.0009 : 0.0016));
+  vec2 h1 = p - (ic + (beast ? vec2(-0.02, 0.03) : ghoul ? vec2(-0.12, 0.10) : vec2(-0.12, 0.14)));
+  float spec = exp(-dot(h1, h1) / (ghoul ? 0.0006 : big ? 0.0009 : 0.0016));
   if (beast) { vec2 h2 = p - (ic + vec2(0.06, -0.05)); spec += 0.45 * exp(-dot(h2, h2) / 0.00025); }
   eLum = max(eLum, spec);
   eHue *= 1.0 - clamp(spec, 0.0, 1.0);
@@ -171,10 +220,12 @@ void main(){
     eLum *= 0.30 + 0.70 * smoothstep(0.0, 0.15, dUp);
     // fora do olho o fundo fica vazio: só a linha das pálpebras e uma dobra sutil
     float ends = smoothstep(1.02, 0.85, abs(t));
-    float rim = (gauss(dUp, 0.026) + 0.8 * gauss(dLo, 0.022)) * ends;
+    float rim = (gauss(dUp, ghoul ? 0.034 : 0.026) + 0.8 * gauss(dLo, ghoul ? 0.03 : 0.022)) * ends;
     float crease = gauss(p.y - (upOpen + 0.14 * tt + 0.04), 0.02) * tt * 0.35 * uOpen;
     skin = clamp(0.55 * rim + crease, 0.0, 0.6);
-    skinHue = 0.35;
+    // Ghoul: olheira funda embaixo do olho
+    if (ghoul) skin = max(skin, gauss(p.y - (loOpen - 0.13 * tt - 0.03), 0.022) * tt * 0.4 * smoothstep(0.0, 0.3, uOpen));
+    skinHue = ghoul ? 0.2 : 0.35;
   } else {
     // sombra grossa das pálpebras por dentro
     float ao = smoothstep(0.0, 0.12, dUp) * (0.45 + 0.55 * smoothstep(0.0, 0.07, dLo));
@@ -203,6 +254,67 @@ void main(){
   float lum = mix(skin, eLum, inEye);
   float hue = mix(skinHue, eHue, inEye);
   hue = mix(hue, 1.0, uThreat * 0.22);
+
+  /* ---------------- em volta do olho ---------------- */
+  if (uAround > 0.5) {
+    vec2 s = p / vec2(1.55, 0.62 * uLid);       // elipse do olho: r = 1 na borda
+    float r = length(s);
+    float rw = length(p);
+    float ang = atan(s.y, s.x) / 6.2832 + 0.5;
+    float amt = uAroundAmt;
+    float aL = 0.0, aH = 1.0;
+    float beat = 0.5 + 0.5 * sin(uTime * 2.0 - r * 4.0);
+    if (uAround < 1.5) {
+      // veias grossas + galhos finos, com uma pulsação que corre para fora
+      float v = rays(ang, r, rw, 0.8, 6.0 + 10.0 * amt, uSeed + 5.0, 0.5 + 1.8 * amt, 0.05, 1.0);
+      v = max(v, 0.7 * rays(ang, r, rw, 0.95, 15.0 + 14.0 * amt, uSeed + 9.0, 0.3 + 1.0 * amt, 0.028, 1.2));
+      aL = v * (0.48 + 0.25 * beat + 0.3 * uThreat);
+      aH = 1.0;
+    } else if (uAround < 2.5) {
+      // tentáculos segmentados que ondulam devagar
+      float nt = floor(3.5 + 5.0 * amt);
+      for (int i = 0; i < 8; i++) {
+        float fi = float(i);
+        if (fi >= nt) break;
+        float hA = hash(vec2(fi, uSeed + 3.0)), hB = hash(vec2(fi + 11.0, uSeed));
+        float len = (0.9 + 1.6 * amt) * (0.6 + 0.4 * hB);
+        float k = (r - 0.85) / len;
+        if (k < 0.0 || k > 1.0) continue;
+        float ac = (fi + 0.5 + (hA - 0.5) * 0.5) / nt + (hB - 0.5) * 0.12 * k
+                 + 0.035 * sin(uTime * (0.7 + 0.5 * hA) + fi * 1.9 - k * 4.0) * k;
+        float da = ang - ac;
+        da -= floor(da + 0.5);
+        float w = (0.10 + 0.08 * hA) * pow(1.0 - k, 0.7) * smoothstep(0.0, 0.08, k);
+        float core = 1.0 - abs(da) * 6.2832 * rw / max(w, 0.001);
+        if (core > 0.0) {
+          float seg = 0.5 + 0.5 * sin(k * len * 34.0 - uTime * 2.5 + fi * 2.0);
+          float tl = (0.22 + 0.62 * sqrt(core) * (0.6 + 0.4 * seg)) * mix(1.0, 0.6, smoothstep(0.75, 1.0, k));
+          if (tl > aL) { aL = tl; aH = 0.65 + 0.35 * core; }
+        }
+      }
+    } else if (uAround < 3.5) {
+      // rachaduras que brilham por dentro, mais densas perto do olho
+      float len = 0.35 + 1.2 * amt;
+      float fall = clamp(1.0 - (r - 1.0) / len, 0.0, 1.0);
+      float c1 = 1.0 - smoothstep(0.012, 0.045, isoDist(p * 2.2 + uSeed));
+      float c2 = 1.0 - smoothstep(0.010, 0.035, isoDist(p * 5.0 + uSeed * 1.7 + 4.0));
+      float gate = smoothstep(0.35, 0.6, fbm(p * 1.4 + uSeed + 2.0) + fall * 0.3);
+      float cr = max(c1, 0.7 * c2 * gate) * smoothstep(0.0, 0.25, fall) * step(0.85, r);
+      aL = cr * (0.50 + 0.30 * beat + 0.3 * uThreat);
+      aH = 0.9;
+    } else {
+      // chamas subindo em volta do olho
+      float len = 0.4 + 1.2 * amt;
+      float fall = clamp(1.0 - (r - 1.0) / (len * (0.7 + 0.6 * smoothstep(-0.5, 1.0, s.y))), 0.0, 1.0);
+      float fl = fbm(vec2(p.x * 2.2, p.y * 1.6 - uTime * 0.9) + uSeed);
+      float fv = smoothstep(0.35, 0.85, fl * 0.9 + fall * 0.6 - 0.25) * fall * step(0.85, r);
+      aL = fv * 0.8;
+      aH = 0.55 + 0.45 * fv;
+    }
+    float outside = 1.0 - inEye;
+    hue = mix(hue, aH, outside * smoothstep(0.0, 0.2, aL) * step(lum, aL));
+    lum = mix(lum, max(lum, aL), outside);
+  }
 
   // vinheta em volta do olho (acompanha a posição dele)
   float vig = smoothstep(2.6, 1.1, length((sp - uOffset) * vec2(0.62, 1.0)));

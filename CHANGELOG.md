@@ -2,6 +2,18 @@
 
 Todas as mudanças relevantes do Argus. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), versões em [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+- Modelos prontos **Aflição** e **Pinkie Pie**, que também trazem o layout completo dos widgets
+- Tema de cores **Chiclete** (rosa) para o olho
+- Design de olho **Ghoul**: esclera negra, íris vermelha em anéis concêntricos, pupila em alvo e veias vermelhas que saem da íris e pulsam; e o modelo pronto **Ghoul**
+- **Em volta do olho**, para qualquer design: veias, tentáculos, rachaduras ou chamas, com quantidade e alcance ajustáveis
+
+### Mudado
+- O visual padrão agora é a **Aflição**: olho Osso com 20% de opacidade, sem glitch, piscando pouco e com olhar lento, cursor que some quando parado, e letra grande ao centro com o visualizador discreto embaixo. Quem já usa o Argus mantém as próprias configurações
+- O modelo **Clássico** (o antigo padrão carmesim) e os demais modelos aplicam o olho clássico completo, em vez de herdar o padrão atual
+
 ## [1.0.0] — 2026-12-05
 
 Primeira versão estável, agora com o nome **Argus**.

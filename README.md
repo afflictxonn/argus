@@ -30,6 +30,8 @@ Há dois designs:
 
 - **Clássico**: minimalista, com íris lisa, um brilho e só o contorno das pálpebras.
 - **Beast**: íris enorme com estrias vermelhas, anel negro no limbo, pupila dilatada e brilhante, esclera injetada e pele texturizada. Fica melhor com caracteres menores.
+- **Ghoul**: esclera negra e lustrosa, íris vermelha em anéis, pupila em alvo e veias vermelhas que saem da íris e pulsam.
+- **Em volta do olho** (vale para qualquer design): veias, tentáculos, rachaduras ou chamas, com quantidade e alcance ajustáveis.
 
 | Comportamento | Como funciona |
 |---|---|
@@ -45,7 +47,7 @@ Há dois designs:
 
 **Personalização** (`Shift + Tab` › *Olho*):
 
-- **Temas:** Carmesim, Brasa, Absinto, Abismo, Violeta, Osso ou **Personalizado** (escolha destaque, base e fundo)
+- **Temas:** Carmesim, Brasa, Absinto, Abismo, Violeta, Osso, Chiclete ou **Personalizado** (escolha destaque, base e fundo)
 - **Caracteres:** Mínimo (padrão), Clássico, Denso, Gótico (`†‡`), Blocos (`░▒▓█`) e Binário
 - **Posição e tamanho:** mova o olho para qualquer ponto da tela pelos controles ou arrastando no modo de edição (`E`)
 - **Cores:** opacidade do olho, brilho, contraste e vermelhidão
@@ -55,7 +57,7 @@ Há dois designs:
 
 ### Predefinições
 
-Na aba *Estilos* há modelos prontos (Clássico, Beast, Fantasma, Abismo, Absinto e Violeta) e você pode **salvar o design atual** como predefinição, com ou sem as posições dos widgets. As predefinições ficam guardadas no navegador e podem ser **salvas como arquivo `.json` no seu PC** (uma por vez ou todas juntas) e importadas de volta, inclusive em outro computador. Dados pessoais, como o login do Spotify, nunca entram nesses arquivos.
+Na aba *Estilos* há modelos prontos: **Aflição** (o visual padrão) e **Pinkie Pie**, que também trazem o layout dos widgets, e Ghoul, Clássico, Beast, Fantasma, Abismo, Absinto e Violeta, que mudam só o visual; e você pode **salvar o design atual** como predefinição, com ou sem as posições dos widgets. As predefinições ficam guardadas no navegador e podem ser **salvas como arquivo `.json` no seu PC** (uma por vez ou todas juntas) e importadas de volta, inclusive em outro computador. Dados pessoais, como o login do Spotify, nunca entram nesses arquivos.
 
 ## Widgets
 

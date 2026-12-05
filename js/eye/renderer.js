@@ -160,6 +160,8 @@
       set1(P, 'uIris', s.iris);
       set1(P, 'uLid', s.lid);
       set1(P, 'uVignette', s.vignette);
+      set1(P, 'uAround', s.around || 0);
+      set1(P, 'uAroundAmt', s.aroundAmt || 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       // passo 2: células -> glifos na tela

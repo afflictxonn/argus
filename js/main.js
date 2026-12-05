@@ -93,6 +93,7 @@
   V.on('paused', (p) => { paused = !!p; });
   let last = performance.now();
 
+  const AROUND = { none: 0, veins: 1, tentacles: 2, cracks: 3, flames: 4 };
   function frame(ts) {
     requestAnimationFrame(frame);
     if (paused || !renderer) { last = ts; return; }
@@ -113,7 +114,9 @@
     st.offsetX += ox;
     st.offsetY += oy;
     st.scale = e.scale;
-    st.style = e.style === 'beast' ? 1 : 0;
+    st.style = e.style === 'ghoul' ? 2 : e.style === 'beast' ? 1 : 0;
+    st.around = AROUND[e.around] || 0;
+    st.aroundAmt = e.aroundAmt;
     st.iris = e.iris;
     st.lid = e.lid;
     st.vignette = e.vignette;

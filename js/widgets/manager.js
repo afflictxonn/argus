@@ -75,14 +75,23 @@
   const STYLE_KEYS = new Set(Object.keys(STYLE_DEFAULTS));
   const POSITION_KEYS = ['anchor', 'margin'];
 
+  // layout padrão = modelo "Aflição" (só as opções que fogem do padrão de cada widget)
   const DEFAULT_LAYOUT = () => [
-    { type: 'clock', x: 0.03, y: 0.05, opts: { anchor: 'tl' } },
-    { type: 'quote', x: 0.73, y: 0.06, opts: { anchor: 'tr' } },
-    { type: 'nowplaying', x: 0.03, y: 0.73, opts: { anchor: 'bl' } },
-    { type: 'lyrics', x: 0.66, y: 0.60, opts: { anchor: 'br' } },
-    { type: 'weather', x: 0.03, y: 0.30, enabled: false },
-    { type: 'notes', x: 0.42, y: 0.76, enabled: false },
-    { type: 'visualizer', x: 0.33, y: 0.86, enabled: false, opts: { anchor: 'bc' } },
+    { type: 'clock', enabled: false, x: 0.03, y: 0.05, w: 330,
+      opts: { scale: 0.8, tz: 'America/Sao_Paulo', label: 'like a centipede' } },
+    { type: 'quote', x: 0.73, y: 0.06, w: 380,
+      opts: { anchor: 'tl', margin: 2, scale: 0.85, opacity: 0.1, family: 'grotesk', weight: '700', bg: 'none',
+        minutes: 5, custom: 'like a centipede\nafflictxonn\nakira' } },
+    { type: 'nowplaying', x: 0.0095, y: 0.0192, w: 432, h: 184,
+      opts: { anchor: 'bc', margin: 0, accent: '#4d4d4d', bg: 'none', cover: 'tinted', autohide: true } },
+    { type: 'lyrics', x: 0.0119, y: 0.6968, w: 540, h: 250,
+      opts: { anchor: 'tc', margin: 40, scale: 2.5, textAlign: 'center', accent: '#ffffff', bg: 'none',
+        karaoke: false, plain: true, autohide: true, seekable: true, scrollable: true, maxBtn: true } },
+    { type: 'weather', enabled: false, x: 0.03, y: 0.3, w: 280 },
+    { type: 'notes', enabled: false, x: 0.42, y: 0.76, w: 300, h: 180 },
+    { type: 'visualizer', x: 0.33, y: 0.86, w: 520,
+      opts: { anchor: 'bc', margin: 0, scale: 0.85, opacity: 0.1, style: 'led', colors: 'theme', bars: 28, rows: 13,
+        gain: 1, mirror: false, peaks: false, reflection: false, unlit: false, gap: 0.05, barColor: '#8f877d' } },
   ];
 
   const root = () => document.getElementById('widgets');
@@ -271,6 +280,7 @@
     types,
     styleOptions: STYLE_OPTIONS,
     styleDefaults: STYLE_DEFAULTS,
+    defaultLayout: DEFAULT_LAYOUT,
     define(type, def) { types[type] = def; },
     entries: () => layout(),
     find,

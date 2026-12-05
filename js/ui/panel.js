@@ -403,15 +403,16 @@
     const t = V.theme();
     const key = style + JSON.stringify(t.accent) + JSON.stringify(t.base) + JSON.stringify(t.bg);
     if (previewCache[key]) return previewCache[key].cloneNode ? cloneCanvas(previewCache[key]) : previewCache[key];
-    const beast = style === 'beast';
+    const beast = style === 'beast', ghoul = style === 'ghoul';
     // 1) desenha o olho num canvas pequeno
     const W = 192, H = 64, src = document.createElement('canvas');
     src.width = W; src.height = H;
     const g = src.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    const cx = W / 2, cy = H / 2, top = beast ? -26 : -18;
+    const cx = W / 2, cy = H / 2, top = beast || ghoul ? -26 : -18;
     const almond = () => { g.beginPath(); g.moveTo(6, cy); g.quadraticCurveTo(cx, top, W - 6, cy); g.quadraticCurveTo(cx, H - top, 6, cy); g.closePath(); };
     g.save(); almond(); g.clip();
+    if (ghoul) return ghoulPreview(g, W, H, cx, cy, almond, t, key);
     const scl = g.createRadialGradient(cx - 14, cy - 8, 4, cx, cy, W / 2);
     scl.addColorStop(0, '#f2f2f2'); scl.addColorStop(0.55, beast ? '#c8c8c8' : '#d6d6d6'); scl.addColorStop(1, beast ? '#702020' : '#555');
     g.fillStyle = scl; g.fillRect(0, 0, W, H);
@@ -439,10 +440,12 @@
     g.fillStyle = '#fff'; g.beginPath(); g.arc(cx - (beast ? 3 : 5), cy - (beast ? 3 : 5), beast ? 2.6 : 2.2, 0, Math.PI * 2); g.fill();
     g.restore();
     g.lineWidth = beast ? 4 : 2; g.strokeStyle = beast ? '#000' : '#9a9a9a'; almond(); g.stroke();
-    // 2) converte para ASCII colorido
+    return asciiPreview(g, W, H, t, beast ? ' .:-=+*#%@' : ' .:-=+*#', key);
+  }
+  // 2) converte o desenho para ASCII colorido nas cores do tema
+  function asciiPreview(g, W, H, t, ramp, key) {
     const cols = 64, rows = 18, cw = 2.6, ch = 4.8, dpr = 2;
     const data = g.getImageData(0, 0, W, H).data;
-    const ramp = beast ? ' .:-=+*#%@' : ' .:-=+*#';
     const out = document.createElement('canvas');
     out.width = cols * cw * dpr; out.height = rows * ch * dpr;
     out.style.width = cols * cw + 'px'; out.style.height = rows * ch + 'px';
@@ -464,6 +467,27 @@
     previewCache[key] = out;
     return cloneCanvas(out);
   }
+  /* Ghoul (kakugan): esclera preta, íris pequena e incandescente em alvo, veias finas ramificadas */
+  function ghoulPreview(g, W, H, cx, cy, almond, t, key) {
+    g.fillStyle = '#050505'; g.fillRect(0, 0, W, H);
+    const halo = g.createRadialGradient(cx, cy, 10, cx, cy, 30);
+    halo.addColorStop(0, 'rgba(200,0,0,.55)'); halo.addColorStop(1, 'rgba(200,0,0,0)');
+    g.fillStyle = halo; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#e01010'; g.lineWidth = 1.3;
+    for (let i = 0; i < 12; i++) {
+      let a = (i / 12) * Math.PI * 2 + 0.2, r = 12, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 6; k++) { a += ((i * 7 + k * 3) % 5 - 2) * 0.12; r += 11; x = cx + Math.cos(a) * r * 1.3; y = cy + Math.sin(a) * r * 0.75; g.lineTo(x, y); }
+      g.stroke();
+    }
+    g.fillStyle = '#ff2020'; g.beginPath(); g.arc(cx, cy, 12, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 2.5; g.strokeStyle = '#500'; g.beginPath(); g.arc(cx, cy, 6.5, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#ff8080'; g.beginPath(); g.arc(cx, cy, 3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(cx - 5, cy - 4, 1.6, 0, Math.PI * 2); g.fill();
+    g.restore();
+    g.lineWidth = 2.5; g.strokeStyle = '#a0a0a0'; almond(); g.stroke();
+    return asciiPreview(g, W, H, t, ' .:-=+*#%@', key);
+  }
   function cloneCanvas(c) {
     const n = document.createElement('canvas');
     n.width = c.width; n.height = c.height; n.style.cssText = c.style.cssText;
@@ -481,22 +505,28 @@
     const setStyle = (v) => {
       V.set('eye.style', v);
       // a Beast precisa de mais tons e células menores para os detalhes aparecerem
-      if (v === 'beast') {
+      if (v === 'beast' || v === 'ghoul') {
         if (E('charset') === 'minimal') V.set('eye.charset', 'classic');
         if (E('cellSize') >= 12) V.set('eye.cellSize', 9);
       }
+      // a Ghoul é vermelha: num tema sem cor (Osso), passa para o Carmesim
+      if (v === 'ghoul' && E('theme') === 'bone') V.set('eye.theme', 'crimson');
       render();
     };
     c.append(
       C.section('Design',
         h('div', { class: 'designs' },
-          [['classic', 'Clássico', 'Limpo e minimalista'], ['beast', 'Beast', 'Detalhado e intenso']].map(([k, n, d]) =>
+          [['classic', 'Clássico', 'Limpo e minimalista'], ['beast', 'Beast', 'Detalhado e intenso'], ['ghoul', 'Ghoul', 'Olho negro, íris acesa e veias']].map(([k, n, d]) =>
             h('button', { type: 'button', class: 'designs__item' + (E('style') === k ? ' on' : ''), 'aria-pressed': E('style') === k ? 'true' : 'false', onclick: () => setStyle(k) },
               h('span', { class: 'designs__preview' }, eyePreview(k)),
               h('span', { class: 'designs__meta' },
                 h('span', { class: 'designs__text' }, h('strong', { text: n }), h('small', { text: d })),
                 h('span', { class: 'designs__radio' }))))),
-        h('p', { class: 'hint', title: 'Ao escolher a Beast, o conjunto "Mínimo" vira "Clássico" e o caractere passa para 9px. Dá para mudar depois.', text: 'A Beast usa caracteres menores para mostrar os detalhes.' })),
+        h('p', { class: 'hint', title: 'Ao escolher a Beast ou a Ghoul, o conjunto "Mínimo" vira "Clássico" e o caractere passa para 9px. A Ghoul troca o tema Osso pelo Carmesim. Dá para mudar tudo depois.', text: 'A Beast e a Ghoul usam caracteres menores para mostrar os detalhes.' })),
+      C.section('Em volta do olho',
+        C.select('Efeito', E('around'), [['none', 'Nada'], ['veins', 'Veias'], ['tentacles', 'Tentáculos'], ['cracks', 'Rachaduras'], ['flames', 'Chamas']], (v) => { V.set('eye.around', v); render(); }),
+        E('around') !== 'none' ? C.range('Quantidade e alcance', E('aroundAmt'), 0.1, 1, 0.05, setE('aroundAmt'), pct) : null,
+        h('p', { class: 'hint', text: 'Funciona com qualquer design. Usa a cor de destaque do tema e reage quando o olho se assusta.' })),
       C.section('Cores',
         C.swatches('Tema', E('theme'), themes, (v) => { V.set('eye.theme', v); if ((v === 'custom') !== custom) render(); }),
         custom ? C.color('Destaque', E('customAccent'), '#db0d17', (v) => V.set('eye.customAccent', v || '#db0d17')) : null,
@@ -684,7 +714,7 @@
         h('button', { type: 'button', class: 'pcard', onclick: () => P.apply(p) },
           h('span', { class: 'pcard__top' }, dot(p.colors), h('strong', { text: p.name })),
           h('small', { text: p.desc })))),
-      h('p', { class: 'hint', text: 'Os modelos mudam o olho e o visual dos widgets, mas mantêm as posições.' })));
+      h('p', { class: 'hint', text: 'Os modelos mudam o olho e o visual dos widgets, mas mantêm as posições. Os marcados "com widgets" trocam o layout inteiro.' })));
   }, 25);
 
   /* ---------- aba: Sobre ---------- */

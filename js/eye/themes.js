@@ -11,6 +11,7 @@
     abyss:    { name: 'Abismo',   base: [0.82, 0.92, 1.0],  accent: [0.08, 0.52, 0.96], bg: [0.0, 0.005, 0.018] },
     violet:   { name: 'Violeta',  base: [0.95, 0.88, 1.0],  accent: [0.62, 0.16, 0.95], bg: [0.011, 0.0, 0.02] },
     bone:     { name: 'Osso',     base: [0.93, 0.91, 0.87], accent: [0.56, 0.53, 0.49], bg: [0.01, 0.01, 0.01] },
+    candy:    { name: 'Chiclete', base: [1.0, 0.89, 0.96],  accent: [1.0, 0.25, 0.65],  bg: [0.03, 0.0, 0.025] },
   };
 
   // Do mais "vazio" ao mais "cheio"

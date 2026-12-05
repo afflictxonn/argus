@@ -12,19 +12,59 @@
   const KEY = 'argus:presets';
   const FORMAT = 'argus-preset';
 
+  /* O padrão do Argus é a "Aflição" (V.DEFAULTS + layout padrão dos widgets).
+     Os outros modelos partem do olho clássico (o padrão antigo), não do padrão atual,
+     para não herdarem a opacidade baixa e o olhar lento da Aflição. */
+  const CLASSIC_EYE = { theme: 'crimson', pupilShape: 'auto', glitch: 0.15, blinkRate: 1, audioReactive: true,
+    opacity: 1, gazeSpeed: 1, gazeRange: 1 };
+  const eye = (over) => ({ ...CLASSIC_EYE, ...over });
+
+  // mesma disposição da Aflição, mas em festa: vidro rosa, bordas ciano, letra amarela, visualizador arco-íris
+  const PINKIE_GLASS = { family: 'grotesk', bg: 'glass', bgColor: '#ff40a6', alpha: 0.16, blur: 6, radius: 20, border: true, borderColor: '#7df9ff' };
+  const PINKIE_LAYOUT = [
+    { type: 'clock', enabled: false, x: 0.03, y: 0.05, w: 330,
+      opts: { ...PINKIE_GLASS, scale: 0.8, color: '#ffe3f5', accent: '#ffd93d', tz: 'America/Sao_Paulo', moon: true } },
+    { type: 'quote', x: 0.73, y: 0.06, w: 380,
+      opts: { ...PINKIE_GLASS, anchor: 'tl', margin: 24, scale: 0.85, weight: '700', color: '#ffe3f5', accent: '#ffd93d',
+        bgColor: '#b026ff', minutes: 5 } },
+    { type: 'nowplaying', x: 0.0095, y: 0.0192, w: 432, h: 184,
+      opts: { ...PINKIE_GLASS, anchor: 'bc', margin: 18, color: '#fff4fb', accent: '#7df9ff', bgColor: '#3a0a5e', alpha: 0.4,
+        borderColor: '#ff40a6', cover: 'natural', autohide: true } },
+    { type: 'lyrics', x: 0.0119, y: 0.6968, w: 540, h: 250,
+      opts: { anchor: 'tc', margin: 40, scale: 2.5, family: 'grotesk', weight: '700', textAlign: 'center',
+        color: '#ff9bd2', accent: '#ffd93d', bg: 'none', karaoke: true, plain: true, autohide: true, seekable: true, scrollable: true, maxBtn: true } },
+    { type: 'weather', enabled: false, x: 0.03, y: 0.3, w: 280, opts: { ...PINKIE_GLASS, color: '#ffe3f5', accent: '#7df9ff' } },
+    { type: 'notes', enabled: false, x: 0.42, y: 0.76, w: 300, h: 180, opts: { ...PINKIE_GLASS, color: '#ffe3f5', accent: '#ffd93d', bgColor: '#ff8a3d' } },
+    { type: 'visualizer', x: 0.33, y: 0.86, w: 520,
+      opts: { anchor: 'bc', margin: 0, scale: 0.9, opacity: 0.95, bg: 'none', style: 'led', colors: 'rainbow', bars: 32, rows: 14,
+        gain: 1.3, mirror: false, peaks: true, reflection: true, unlit: false, gap: 0.12 } },
+  ];
+
   const BUILTINS = [
-    { id: 'b-classic', name: 'Clássico', desc: 'O padrão: limpo e minimalista', colors: ['#db0d17', '#ede3de'],
-      design: { eye: {}, widgetStyle: { family: 'sans', bg: 'glass', alpha: 0.3, radius: 10, border: false, weight: 'auto' } } },
+    { id: 'b-aflicao', name: 'Aflição', desc: 'O padrão: osso quase invisível, olhar lento e letra gigante · com widgets', colors: ['#8f877d', '#ede8de'],
+      design: {
+        eye: {}, lyricsFull: {}, cursor: V.DEFAULTS.ui.cursor, layout: V.widgets.defaultLayout() } },
+    { id: 'b-pinkie', name: 'Pinkie Pie', desc: 'Rosa chiclete, vidro neon e arco-íris dançando · com widgets', colors: ['#ff40a6', '#7df9ff'],
+      design: {
+        eye: eye({ theme: 'candy', style: 'beast', charset: 'gothic', cellSize: 11, pupilShape: 'round', glitch: 0.08, veins: 0.3,
+          blinkRate: 1.6, audioReactive: true, bright: 1.1, contrast: 1.05, flicker: 0, vignette: 0.6, gazeSpeed: 1.5, gazeRange: 1.1 }),
+        lyricsFull: { bg: 'cover', family: 'grotesk', karaoke: true },
+        cursor: 'default', layout: PINKIE_LAYOUT } },
+    { id: 'b-ghoul', name: 'Ghoul', desc: 'Olho negro, íris vermelha e veias se espalhando pelo rosto', colors: ['#db0d17', '#1c1c1c'],
+      design: { eye: eye({ style: 'ghoul', charset: 'classic', cellSize: 9, pupilShape: 'round', glitch: 0.1, veins: 1, scale: 0.8,
+        around: 'veins', aroundAmt: 0.7, gazeSpeed: 0.8 }), widgetStyle: { family: 'grotesk', bg: 'none', weight: 'auto', border: false } } },
+    { id: 'b-classic', name: 'Clássico', desc: 'Carmesim, limpo e minimalista', colors: ['#db0d17', '#ede3de'],
+      design: { eye: eye({}), widgetStyle: { family: 'sans', bg: 'glass', alpha: 0.3, radius: 10, border: false, weight: 'auto' } } },
     { id: 'b-beast', name: 'Beast', desc: 'Íris estriada, pupila dilatada, detalhe máximo', colors: ['#db0d17', '#ede3de'],
-      design: { eye: { style: 'beast', charset: 'classic', cellSize: 9, veins: 0.9, glitch: 0.2, scale: 1.15 }, widgetStyle: { family: 'grotesk', bg: 'none', weight: 'auto', border: false } } },
+      design: { eye: eye({ style: 'beast', charset: 'classic', cellSize: 9, veins: 0.9, glitch: 0.2, scale: 1.15 }), widgetStyle: { family: 'grotesk', bg: 'none', weight: 'auto', border: false } } },
     { id: 'b-ghost', name: 'Fantasma', desc: 'Osso translúcido, quase sem glitch', colors: ['#8f877d', '#ede8de'],
-      design: { eye: { theme: 'bone', opacity: 0.45, glitch: 0, blinkRate: 0.5, flicker: 0 }, widgetStyle: { family: 'sans', bg: 'none', weight: '200', border: false } } },
+      design: { eye: eye({ theme: 'bone', opacity: 0.45, glitch: 0, blinkRate: 0.5, flicker: 0 }), widgetStyle: { family: 'sans', bg: 'none', weight: '200', border: false } } },
     { id: 'b-abyss', name: 'Abismo', desc: 'Azul profundo, blocos e scanlines', colors: ['#1485f5', '#d1ebff'],
-      design: { eye: { theme: 'abyss', charset: 'blocks', cellSize: 12, glitch: 0.45, scanlines: true }, widgetStyle: { family: 'mono', bg: 'glass', alpha: 0.4, radius: 4, border: true, weight: 'auto' } } },
+      design: { eye: eye({ theme: 'abyss', charset: 'blocks', cellSize: 12, glitch: 0.45, scanlines: true }), widgetStyle: { family: 'mono', bg: 'glass', alpha: 0.4, radius: 4, border: true, weight: 'auto' } } },
     { id: 'b-absinthe', name: 'Absinto', desc: 'Beast verde em caracteres densos', colors: ['#5ce01f', '#dbffd6'],
-      design: { eye: { theme: 'absinthe', style: 'beast', charset: 'dense', cellSize: 8, veins: 0.7 }, widgetStyle: { family: 'mono', bg: 'solid', alpha: 0.5, radius: 0, border: false, weight: 'auto' } } },
+      design: { eye: eye({ theme: 'absinthe', style: 'beast', charset: 'dense', cellSize: 8, veins: 0.7 }), widgetStyle: { family: 'mono', bg: 'solid', alpha: 0.5, radius: 0, border: false, weight: 'auto' } } },
     { id: 'b-violet', name: 'Violeta', desc: 'Suave, serifado e sem cintilação', colors: ['#9e29f2', '#f2e0ff'],
-      design: { eye: { theme: 'violet', bright: 0.85, contrast: 0.9, flicker: 0, glitch: 0.05 }, widgetStyle: { family: 'serif', bg: 'glass', alpha: 0.25, radius: 18, border: false, weight: 'auto' } } },
+      design: { eye: eye({ theme: 'violet', bright: 0.85, contrast: 0.9, flicker: 0, glitch: 0.05 }), widgetStyle: { family: 'serif', bg: 'glass', alpha: 0.25, radius: 18, border: false, weight: 'auto' } } },
   ];
 
   const clone = (o) => JSON.parse(JSON.stringify(o));

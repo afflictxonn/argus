@@ -7,39 +7,42 @@
 
   const DEFAULTS = {
     v: SCHEMA,
+    // olho padrão = modelo "Aflição" (osso quase invisível, olhar lento)
     eye: {
-      theme: 'crimson',
-      style: 'classic', // classic | beast
+      theme: 'bone',
+      style: 'classic', // classic | beast | ghoul
       customAccent: '#db0d17',
       customBase: '#ede3de',
       customBg: '#040001',
       charset: 'minimal',
       cellSize: 13,
-      pupilShape: 'auto', // round | slit | auto (fenda quando ameaçado)
-      glitch: 0.15,
+      pupilShape: 'round', // round | slit | auto (fenda quando ameaçado)
+      glitch: 0,
       veins: 0.5,
-      blinkRate: 1,
+      blinkRate: 0.2,
       scale: 1,
       posX: 0, // -1 (borda esquerda) .. 1 (borda direita)
       posY: 0, // -1 (base) .. 1 (topo)
       follow: 'mouse', // mouse | wander | stare
       scanlines: false,
       fpsCap: 60,
-      audioReactive: true,
+      audioReactive: false,
       iris: 1,          // escala da íris
       pupilSize: 0,     // ajuste do tamanho de repouso da pupila
       lid: 1,           // abertura das pálpebras
       bright: 1,
-      opacity: 1,       // opacidade do olho
+      opacity: 0.2,     // opacidade do olho
       contrast: 1,
       flicker: 0.02,
       vignette: 1,
-      gazeSpeed: 1,
-      gazeRange: 1,
+      gazeSpeed: 0.3,
+      gazeRange: 0.45,
       sleepAfter: 45,   // segundos parado até ficar sonolento (0 = nunca)
       clickReact: true,
+      around: 'none',   // em volta do olho: none | veins | tentacles | cracks | flames
+      aroundAmt: 0.6,   // quantidade/alcance do efeito em volta
     },
-    ui: { widgetsHidden: false, hintShown: false, cursor: 'crosshair' },
+    ui: { widgetsHidden: false, hintShown: false, cursor: 'autohide' },
     media: { source: 'auto', spotifyClientId: '', lyricsOffset: 0, pollMs: 3000, audioSim: true },
     // letra maximizada (tela cheia)
     lyricsFull: {
