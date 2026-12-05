@@ -1,4 +1,4 @@
-/* Vigil — integração com a Spotify Web API
+/* Argus — integração com a Spotify Web API
  *
  * Usa Authorization Code + PKCE, feito para apps só de front-end:
  * não existe client secret nem backend. O usuário cria o próprio app em
@@ -9,9 +9,9 @@
  */
 (function () {
   'use strict';
-  const V = window.Vigil;
-  const TOKEN_KEY = 'vigil:spotify:token';
-  const PKCE_KEY = 'vigil:spotify:pkce';
+  const V = window.Argus;
+  const TOKEN_KEY = 'argus:spotify:token';
+  const PKCE_KEY = 'argus:spotify:pkce';
   const SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
   const API = 'https://api.spotify.com/v1';
 
@@ -103,7 +103,7 @@
     if (!refreshing) {
       refreshing = tokenRequest({ grant_type: 'refresh_token', refresh_token: token.refresh, client_id: clientId() })
         .then(saveToken)
-        .catch((e) => { console.warn('[vigil] refresh spotify', e); logout(); V.toast('A sessão do Spotify expirou. Conecte de novo.'); })
+        .catch((e) => { console.warn('[argus] refresh spotify', e); logout(); V.toast('A sessão do Spotify expirou. Conecte de novo.'); })
         .finally(() => { refreshing = null; });
     }
     await refreshing;
@@ -144,14 +144,14 @@
       lastState = j;
       V.media.report('spotify', { track: toTrack(j.item), playing: j.is_playing, position: j.progress_ms });
     } catch (e) {
-      console.warn('[vigil] spotify poll', e);
+      console.warn('[argus] spotify poll', e);
     }
   }
 
   function schedule() {
     clearTimeout(timer);
     if (!token) return;
-    let delay = document.hidden ? 15000 : 3000;
+    let delay = document.hidden ? 15000 : (V.settings.media.pollMs || 3000);
     if (lastState && lastState.is_playing && lastState.item) {
       const left = lastState.item.duration_ms - (V.media.positionOf('spotify') || 0);
       if (left > 0 && left < delay) delay = left + 400; // pega a próxima faixa assim que trocar
@@ -170,6 +170,7 @@
     toggle: () => command('PUT', lastState && lastState.is_playing ? '/me/player/pause' : '/me/player/play'),
     next: () => command('POST', '/me/player/next'),
     prev: () => command('POST', '/me/player/previous'),
+    seek: (ms) => command('PUT', '/me/player/seek?position_ms=' + Math.round(ms)),
   };
 
   V.spotify = {

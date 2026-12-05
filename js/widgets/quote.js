@@ -1,7 +1,7 @@
 /* Widget: citações sombrias (domínio público / trechos curtos) */
 (function () {
   'use strict';
-  const V = window.Vigil;
+  const V = window.Argus;
 
   const QUOTES = [
     ['E se tu olhares, durante muito tempo, para um abismo, o abismo também olha para dentro de ti.', 'Friedrich Nietzsche'],

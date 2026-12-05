@@ -1,11 +1,11 @@
-/* Vigil — letras via LRCLIB (https://lrclib.net), gratuito e sem chave.
+/* Argus — letras via LRCLIB (https://lrclib.net), gratuito e sem chave.
  * Retorna { synced: [{ t, text }] | null, plain: string | null, instrumental: bool }
  */
 (function () {
   'use strict';
-  const V = window.Vigil;
+  const V = window.Argus;
   const API = 'https://lrclib.net/api';
-  const LS_KEY = 'vigil:lyrics:cache';
+  const LS_KEY = 'argus:lyrics:cache';
   const MAX_CACHE = 60;
   const mem = new Map();
 

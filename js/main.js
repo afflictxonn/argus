@@ -1,7 +1,7 @@
-/* Vigil — inicialização e loop principal */
+/* Argus — inicialização e loop principal */
 (function () {
   'use strict';
-  const V = window.Vigil;
+  const V = window.Argus;
   const canvas = document.getElementById('eye');
 
   let renderer = null;
@@ -29,13 +29,64 @@
   V.on('renderer:restored', resize);
   V.on('settings:eye', ({ path }) => {
     if (path === '*' || path === 'eye.cellSize' || path === 'eye.charset') resize();
-    if (path === '*' || path === 'eye.theme') V.applyThemeCss();
+    if (path === '*' || path === 'eye.theme' || /^eye.custom/.test(path)) V.applyThemeCss();
   });
 
-  window.addEventListener('pointermove', (e) => brain.pointer(e.clientX, e.clientY), { passive: true });
+  /* ---------- posição do olho ---------- */
+  // posX/posY em -1..1 (bordas da tela); no shader a unidade é meia altura da tela
+  const eyePos = () => ({ x: V.clamp(V.settings.eye.posX || 0, -1, 1), y: V.clamp(V.settings.eye.posY || 0, -1, 1) });
+  function applyEyeCss() {
+    const p = eyePos();
+    document.documentElement.style.setProperty('--eye-x', (50 + p.x * 50) + '%');
+    document.documentElement.style.setProperty('--eye-y', (50 - p.y * 50) + '%');
+  }
+  applyEyeCss();
+  V.on('settings:eye', ({ path }) => { if (path === '*' || path === 'eye.posX' || path === 'eye.posY') applyEyeCss(); });
+
+  // no modo de edição dos widgets, arrastar o fundo move o olho
+  let eyeDrag = null;
+  window.addEventListener('pointermove', (e) => {
+    brain.pointer(e.clientX, e.clientY);
+    if (!eyeDrag) return;
+    const snap = (v) => (Math.abs(v) < 0.02 ? 0 : Math.round(v * 100) / 100); // gruda no centro
+    V.settings.eye.posX = snap(V.clamp(eyeDrag.x + ((e.clientX - eyeDrag.sx) / cssW) * 2, -1, 1));
+    V.settings.eye.posY = snap(V.clamp(eyeDrag.y - ((e.clientY - eyeDrag.sy) / cssH) * 2, -1, 1));
+    applyEyeCss();
+  }, { passive: true });
   window.addEventListener('pointerdown', (e) => {
-    if (e.target === canvas || e.target === document.body || e.target.id === 'fx') brain.click();
+    const onBg = e.target === canvas || e.target === document.body || e.target.id === 'fx';
+    if (!onBg) return;
+    if (V.widgets && V.widgets.isEditing()) {
+      const p = eyePos();
+      eyeDrag = { sx: e.clientX, sy: e.clientY, x: p.x, y: p.y };
+      document.body.classList.add('dragging-eye');
+      return;
+    }
+    if (V.settings.eye.clickReact) brain.click();
   });
+  window.addEventListener('pointerup', () => {
+    if (!eyeDrag) return;
+    eyeDrag = null;
+    document.body.classList.remove('dragging-eye');
+    V.set('eye.posX', V.settings.eye.posX);
+    V.set('eye.posY', V.settings.eye.posY);
+  });
+
+  /* ---------- cursor ---------- */
+  let cursorTimer = 0;
+  function applyCursor() {
+    const mode = V.settings.ui.cursor;
+    document.body.dataset.cursor = mode;
+    document.body.classList.remove('cursor-idle');
+  }
+  window.addEventListener('pointermove', () => {
+    if (V.settings.ui.cursor !== 'autohide') return;
+    document.body.classList.remove('cursor-idle');
+    clearTimeout(cursorTimer);
+    cursorTimer = setTimeout(() => document.body.classList.add('cursor-idle'), 2500);
+  }, { passive: true });
+  applyCursor();
+  V.on('settings:ui', ({ path }) => { if (path === '*' || path === 'ui.cursor') applyCursor(); });
 
   /* ---------- loop ---------- */
   let paused = false;
@@ -45,19 +96,31 @@
   function frame(ts) {
     requestAnimationFrame(frame);
     if (paused || !renderer) { last = ts; return; }
-    const cap = V.hostFps ? Math.min(V.hostFps, V.settings.eye.fpsCap || 1e9) : V.settings.eye.fpsCap;
+    const cap = V.settings.eye.fpsCap;
     if (cap > 0 && ts - last < 1000 / cap - 2) return;
     const dt = Math.min(0.1, Math.max(0.001, (ts - last) / 1000));
     last = ts;
     const now = ts / 1000;
     const e = V.settings.eye;
     const unit = (cssH / 2) * e.scale;
+    const pos = eyePos();
+    const ox = pos.x * (cssW / cssH), oy = pos.y;
     const st = brain.update(dt, now, e, {
-      cx: cssW / 2 + brain.gx * 0.025 * cssH / 2,
-      cy: cssH / 2,
+      cx: cssW / 2 + (ox + brain.gx * 0.025) * cssH / 2,
+      cy: cssH / 2 - oy * cssH / 2,
       unit,
     });
+    st.offsetX += ox;
+    st.offsetY += oy;
     st.scale = e.scale;
+    st.style = e.style === 'beast' ? 1 : 0;
+    st.iris = e.iris;
+    st.lid = e.lid;
+    st.vignette = e.vignette;
+    st.bright = e.bright;
+    st.contrast = e.contrast;
+    st.flicker = e.flicker;
+    st.opacity = e.opacity == null ? 1 : e.opacity;
     st.veins = e.veins;
     st.glitch = e.glitch * (0.35 + st.threat);
     st.scanlines = e.scanlines;

@@ -1,6 +1,53 @@
 # Changelog
 
-Todas as mudanças relevantes do Vigil. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), versões em [SemVer](https://semver.org/lang/pt-BR/).
+Todas as mudanças relevantes do Argus. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), versões em [SemVer](https://semver.org/lang/pt-BR/).
+
+## [1.0.0] — 2026-12-05
+
+Primeira versão estável, agora com o nome **Argus**.
+
+### Adicionado
+- Design de olho **Beast** (íris estriada, anel negro no limbo, pupila dilatada e brilhante, esclera injetada, pele texturizada), ao lado do **Clássico**
+- Mudar o tempo da música clicando ou arrastando na barra de progresso, ou clicando numa linha da letra (Spotify)
+- Letra em tela cheia (tecla `L`), com fundo, opacidade, tamanho, fonte, alinhamento, espaçamento e elementos configuráveis
+- Predefinições: modelos prontos e predefinições próprias salvas no navegador, exportáveis como arquivo `.json` e importáveis
+- Novas opções do olho: opacidade, tema personalizado, brilho, contraste, cintilação, vinheta, tamanho da íris e da pupila, abertura das pálpebras, velocidade e alcance do olhar, tempo até o sono e susto ao clicar
+- Opção de cursor (mira, seta ou some quando parado) e intervalo de consulta do Spotify
+- Desfazer/refazer (`Ctrl+Z`, `Ctrl+Y`) para qualquer mudança de configuração, também por botões no painel
+- Visualizador em estilo equalizador de LEDs: blocos segmentados, cores em arco-íris/tema/calor/uma cor, picos flutuantes e reflexo
+- Rolagem manual da letra (roda do mouse ou arraste), com retorno automático à linha atual
+- Visualizador e pupila reagem à música também no navegador: captura do áudio do PC/guia, microfone ou modo simulado
+- Seletor de cor próprio (área de saturação/brilho, matiz, hexadecimal, conta-gotas, cores dos temas e recentes)
+- Menus de seleção próprios, com prévia das fontes e dos conjuntos de caracteres e navegação pelo teclado
+- Controles de música com ícones (play/pause em destaque) e miniaturas em ASCII no seletor de design do olho
+
+- Personalização completa de cada widget: âncora em 9 pontos da tela ou posição livre, tamanho, opacidade, fonte (incluindo fontes instaladas), peso, alinhamento, espaçamento, cor do texto e de destaque, sombra, estilo/cor/opacidade/desfoque do fundo, cantos, espaçamento interno e borda
+- "Aplicar a todos" copia o estilo de um widget para os demais; "Padrão" volta o estilo ao original
+- Posição do olho ajustável (controles ou arrastando no modo de edição)
+- Painel redesenhado: cartão flutuante com desfoque, abas com ícones, amostras de tema, controles segmentados e grade de âncoras
+
+### Corrigido
+- O áudio simulado não mexe mais no olho: antes, com "Pupila reage ao áudio" ligado, cada batida falsa disparava glitch e a tela tremia sem parar
+- O glitch por batida (áudio real) ficou limitado a um a cada 1,5 s e proporcional ao glitch configurado
+- O aviso flutuante deixava uma mancha borrada na tela depois de sumir
+- Widgets sobrepostos borravam o de baixo: o desfoque de fundo agora vem desligado por padrão (continua como opção)
+- Capa em ASCII: agora nítida e com as cores da própria capa, em vez de uma mancha vermelha pequena
+
+### Removido
+- Aviso "aguardando áudio" do visualizador
+- Integração com o Wallpaper Engine (`project.json`, propriedades, mídia e áudio do WE). O Lively continua suportado
+- Botão de configurações na tela e atalho `S`: o painel agora abre só com `Shift + Tab`
+
+### Alterado
+- O projeto agora se chama **Argus** (antes Vigil). Configurações, login do Spotify e cache de letras salvos com o nome antigo são migrados automaticamente
+- O glitch usa as cores do tema em vez de um vermelho fixo
+- O título da página passa a ser só "argus"
+- Seção "Letra em tela cheia" reorganizada, com miniaturas para o tipo de fundo
+- Olho redesenhado de forma mais simples: íris lisa, um único brilho e só o contorno das pálpebras (sem fibras, veias, cílios, poros ou rugas)
+- Novo conjunto de caracteres **Mínimo** (`.:-=+*#`) como padrão; caractere 13px, glitch 15% e scanlines desligadas por padrão
+- Fonte padrão passa a ser a **Inter** (sans); a gótica continua disponível como opção no relógio e nas letras
+- Widgets minimalistas: fundo translúcido com cantos arredondados, sem bordas, cantoneiras ou brilhos; rótulos discretos
+- Configurações salvas que ainda estavam nos padrões antigos são migradas automaticamente
 
 ## [0.4.0] — 2026-12-04
 
@@ -45,7 +92,7 @@ Todas as mudanças relevantes do Vigil. Formato baseado em [Keep a Changelog](ht
 - 6 temas e 5 conjuntos de caracteres, configurações persistidas em localStorage
 - Servidor estático local sem dependências (`node server.js`)
 
-[0.4.0]: https://github.com/afflictxonn/vigil/releases/tag/v0.4.0
-[0.3.0]: https://github.com/afflictxonn/vigil/releases/tag/v0.3.0
-[0.2.0]: https://github.com/afflictxonn/vigil/releases/tag/v0.2.0
-[0.1.0]: https://github.com/afflictxonn/vigil/releases/tag/v0.1.0
+[0.4.0]: https://github.com/afflictxonn/argus/releases/tag/v0.4.0
+[0.3.0]: https://github.com/afflictxonn/argus/releases/tag/v0.3.0
+[0.2.0]: https://github.com/afflictxonn/argus/releases/tag/v0.2.0
+[0.1.0]: https://github.com/afflictxonn/argus/releases/tag/v0.1.0

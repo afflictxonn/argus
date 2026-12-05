@@ -63,5 +63,5 @@ http
     });
   })
   .listen(PORT, HOST, () => {
-    console.log(`\n  Vigil observando em http://${HOST}:${PORT}\n`);
+    console.log(`\n  Argus observando em http://${HOST}:${PORT}\n`);
   });

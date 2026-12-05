@@ -1,7 +1,7 @@
-/* Vigil — paletas e conjuntos de caracteres */
+/* Argus — paletas e conjuntos de caracteres */
 (function () {
   'use strict';
-  const V = window.Vigil;
+  const V = window.Argus;
 
   // base = tom "neutro" (esclera, brilhos), accent = tom de sangue/destaque, bg = fundo
   V.THEMES = {
@@ -15,6 +15,7 @@
 
   // Do mais "vazio" ao mais "cheio"
   V.CHARSETS = {
+    minimal: { name: 'Mínimo',   chars: ' .:-=+*#' },
     classic: { name: 'Clássico', chars: ' .,:;i1tfLCG08@' },
     dense:   { name: 'Denso',    chars: " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$" },
     gothic:  { name: 'Gótico',   chars: ' .·:;+=†‡#%@' },
@@ -24,8 +25,21 @@
 
   const hex = (c) => '#' + c.map((v) => Math.round(V.clamp(v, 0, 1) * 255).toString(16).padStart(2, '0')).join('');
 
-  V.theme = () => V.THEMES[V.settings.eye.theme] || V.THEMES.crimson;
-  V.charset = () => (V.CHARSETS[V.settings.eye.charset] || V.CHARSETS.classic).chars;
+  const toRgb = (h, fb) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(h || ''));
+    if (!m) return fb;
+    const n = parseInt(m[1], 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  };
+  V.theme = () => {
+    const e = V.settings.eye;
+    if (e.theme === 'custom') {
+      const d = V.THEMES.crimson;
+      return { name: 'Personalizado', accent: toRgb(e.customAccent, d.accent), base: toRgb(e.customBase, d.base), bg: toRgb(e.customBg, d.bg) };
+    }
+    return V.THEMES[e.theme] || V.THEMES.crimson;
+  };
+  V.charset = () => (V.CHARSETS[V.settings.eye.charset] || V.CHARSETS.minimal).chars;
 
   /** Propaga o tema para as variáveis CSS (widgets, painel). */
   V.applyThemeCss = () => {
@@ -35,6 +49,7 @@
     r.setProperty('--accent', hex(t.accent));
     r.setProperty('--accent-rgb', acc.join(','));
     r.setProperty('--base', hex(t.base));
+    r.setProperty('--base-rgb', t.base.map((v) => Math.round(v * 255)).join(','));
     r.setProperty('--bg', hex(t.bg));
   };
 })();

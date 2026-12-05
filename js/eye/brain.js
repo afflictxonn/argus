@@ -1,4 +1,4 @@
-/* Vigil — "cérebro" do olho: olhar, sacadas, pupila, piscadas, humor.
+/* Argus — "cérebro" do olho: olhar, sacadas, pupila, piscadas, humor.
  *
  * Comportamentos:
  *  - segue o cursor com movimentos rápidos (sacadas) + micro-sacadas na fixação
@@ -9,7 +9,7 @@
  */
 (function () {
   'use strict';
-  const V = window.Vigil;
+  const V = window.Argus;
   const { clamp, damp, rand } = V;
 
   class Brain {
@@ -75,8 +75,8 @@
         const ex = (m.x - g.cx) / g.unit;
         const ey = -(m.y - g.cy) / g.unit;
         const D = 2.1; // profundidade imaginária do cursor
-        tx = Math.atan2(ex, D);
-        ty = Math.atan2(ey, D * 1.15);
+        tx = Math.atan2(ex, D) * (cfg.gazeRange || 1);
+        ty = Math.atan2(ey, D * 1.15) * (cfg.gazeRange || 1);
       } else if (wandering) {
         if (now > this.nextWander) {
           const r = Math.random() < 0.3 ? 0.25 : 1;
@@ -93,16 +93,17 @@
       }
       tx = clamp(tx + this.mx, -0.62, 0.62);
       ty = clamp(ty + this.my, -0.40, 0.40);
+      speed *= cfg.gazeSpeed || 1;
       this.gx = damp(this.gx, tx, speed, dt);
       this.gy = damp(this.gy, ty, speed, dt);
 
       /* ---------- estados ---------- */
-      const sleepy = cfg.follow !== 'stare' && idle > 45 ? 1 : 0;
+      const sleepy = cfg.follow !== 'stare' && cfg.sleepAfter > 0 && idle > cfg.sleepAfter ? 1 : 0;
       this.drowsy = damp(this.drowsy, sleepy, 0.35, dt);
       this.startle = damp(this.startle, 0, 1.4, dt);
       const speedThreat = clamp((m.speed - 1600) / 5000, 0, 1);
       this.threat = clamp(speedThreat > this.threat ? damp(this.threat, speedThreat, 4, dt) : this.threat * Math.exp(-0.45 * dt), 0, 1);
-      this.audio = damp(this.audio, this.audioTarget || 0, 14, dt);
+      this.audio = damp(this.audio, this.audioTarget || 0, 8, dt);
 
       /* ---------- pupila ---------- */
       if (now > this.nextMood) {
@@ -112,8 +113,9 @@
       let pt = 0.46 + 0.05 * Math.sin(now * 0.9) + 0.035 * Math.sin(now * 2.31 + 1.3) + this.mood;
       pt -= this.threat * 0.32;
       pt += this.drowsy * 0.25;
+      pt += cfg.pupilSize || 0;
       pt -= this.startle * 0.15;
-      if (cfg.audioReactive) pt += this.audio * 0.4;
+      if (cfg.audioReactive) pt += this.audio * 0.25;
       if (m.has && cfg.follow === 'mouse') {
         // reflexo à "luz": cursor sobre a pupila contrai
         const icx = g.cx + Math.cos(this.gy) * Math.sin(this.gx) * 1.65 * g.unit;

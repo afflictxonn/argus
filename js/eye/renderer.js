@@ -1,7 +1,7 @@
-/* Vigil — renderizador WebGL de duas passadas (olho -> ASCII) */
+/* Argus — renderizador WebGL de duas passadas (olho -> ASCII) */
 (function () {
   'use strict';
-  const V = window.Vigil;
+  const V = window.Argus;
 
   function compile(gl, type, src) {
     const s = gl.createShader(type);
@@ -156,6 +156,10 @@
       set1(P, 'uThreat', s.threat);
       set2(P, 'uOffset', s.offsetX, s.offsetY);
       set1(P, 'uSeed', V.seed);
+      set1(P, 'uStyle', s.style);
+      set1(P, 'uIris', s.iris);
+      set1(P, 'uLid', s.lid);
+      set1(P, 'uVignette', s.vignette);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       // passo 2: células -> glifos na tela
@@ -176,6 +180,10 @@
       set1(P, 'uGlitch', s.glitch);
       set1(P, 'uBurst', s.burst);
       set1(P, 'uScan', s.scanlines ? 1 : 0);
+      set1(P, 'uBright', s.bright);
+      set1(P, 'uContrast', s.contrast);
+      set1(P, 'uFlicker', s.flicker);
+      set1(P, 'uOpacity', s.opacity);
       set3(P, 'uBase', theme.base);
       set3(P, 'uAccent', theme.accent);
       set3(P, 'uBg', theme.bg);

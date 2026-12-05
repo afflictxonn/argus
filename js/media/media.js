@@ -1,4 +1,4 @@
-/* Vigil — núcleo de mídia ("tocando agora")
+/* Argus — núcleo de mídia ("tocando agora")
  *
  * Fontes reportam o estado com V.media.report(fonte, estado):
  *   estado = {
@@ -6,12 +6,12 @@
  *     playing: bool,
  *     position: ms | null,      // null = fonte não informa posição
  *   }
- * Fontes: 'spotify' (Web API), 'system' (Wallpaper Engine / Lively).
+ * Fontes: 'spotify' (Web API), 'system' (Lively).
  * Eventos: 'media:track' (mudou a música) e 'media:state' (play/pause/posição).
  */
 (function () {
   'use strict';
-  const V = window.Vigil;
+  const V = window.Argus;
   const PRIORITY = ['system', 'spotify'];
   const states = {};
   const controllers = {};
@@ -73,13 +73,24 @@
       return { source: active, track: s.track, playing: s.playing, position: media.positionOf(active) };
     },
     active: () => active,
-    /** Controladores de reprodução por fonte: { toggle, next, prev } */
+    /** Controladores de reprodução por fonte: { toggle, next, prev, seek(ms) } */
     controllers,
-    control(action) {
+    control(action, arg) {
       const c = active && controllers[active];
-      if (c && c[action]) return c[action]();
+      if (c && c[action]) return c[action](arg);
     },
     canControl: () => !!(active && controllers[active]),
+    canSeek: () => !!(active && controllers[active] && controllers[active].seek && states[active].position != null),
+    /** Pula para uma posição (ms). Atualiza na hora e depois pede à fonte. */
+    seek(ms) {
+      if (!media.canSeek()) return;
+      const s = states[active];
+      const d = s.track && s.track.duration;
+      const pos = Math.max(0, d ? Math.min(ms, d - 500) : ms);
+      media.patch(active, { position: pos });
+      V.emit('media:seek', pos);
+      return media.control('seek', pos);
+    },
   });
 
   V.on('settings:media', ({ path }) => { if (path === 'media.source' || path === '*') pick(); });

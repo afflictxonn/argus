@@ -1,7 +1,7 @@
 /* Widget: relógio + data + fase da lua */
 (function () {
   'use strict';
-  const V = window.Vigil;
+  const V = window.Argus;
 
   const MOON = [
     ['○', 'Lua Nova'], ['☽', 'Crescente'], ['◐', 'Quarto Crescente'], ['◕', 'Crescente Gibosa'],
@@ -26,9 +26,8 @@
   V.widgets.define('clock', {
     name: 'Relógio',
     description: 'Hora, data e fase da lua',
-    defaults: { w: 330, opts: { seconds: false, h12: false, date: true, moon: true, font: 'gothic', tz: '', label: '' } },
+    defaults: { w: 330, opts: { seconds: false, h12: false, date: true, moon: false, tz: '', label: '' } },
     options: [
-      { key: 'font', label: 'Fonte', type: 'select', choices: [['gothic', 'Gótica'], ['serif', 'Serifada'], ['mono', 'Mono']] },
       { key: 'seconds', label: 'Mostrar segundos', type: 'toggle' },
       { key: 'h12', label: 'Formato 12h', type: 'toggle' },
       { key: 'date', label: 'Mostrar data', type: 'toggle' },
@@ -40,7 +39,7 @@
       const timeF = formatter(o, { hour: '2-digit', minute: '2-digit', second: o.seconds ? '2-digit' : undefined, hour12: !!o.h12 });
       const dateF = formatter(o, { weekday: 'long', day: 'numeric', month: 'long' });
       const label = o.label ? V.h('div', { class: 'clock__label', text: o.label }) : null;
-      const time = V.h('div', { class: 'clock__time font-' + o.font });
+      const time = V.h('div', { class: 'clock__time' });
       const date = V.h('div', { class: 'clock__date' });
       const moon = V.h('div', { class: 'clock__moon' });
       body.append(...[label, time, o.date && date, o.moon && moon].filter(Boolean));
@@ -51,7 +50,7 @@
         if (o.date) date.textContent = dateF.format(now);
         if (o.moon) {
           const m = V.moonPhase(now);
-          moon.textContent = `${m.glyph}  ${m.name} · ${m.lit}%`;
+          moon.textContent = `${m.glyph} ${m.name} · ${m.lit}%`;
         }
       }
       tick();

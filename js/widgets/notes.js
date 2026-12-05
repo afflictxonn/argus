@@ -1,12 +1,12 @@
 /* Widget: bloco de notas (salvo automaticamente) */
 (function () {
   'use strict';
-  const V = window.Vigil;
+  const V = window.Argus;
 
   V.widgets.define('notes', {
     name: 'Notas',
     description: 'Um pergaminho para anotações rápidas',
-    defaults: { w: 300, h: 180, opts: { text: '', title: 'Grimório' } },
+    defaults: { w: 300, h: 180, opts: { text: '', title: 'Notas' } },
     options: [{ key: 'title', label: 'Título', type: 'text' }],
     mount(body, o, ctx) {
       const ta = V.h('textarea', {

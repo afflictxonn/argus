@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vigil — o olho que observa</title>
+  <title>argus</title>
   <meta name="description" content="Wallpaper animado: um olho gótico em ASCII que segue o cursor, com widgets personalizáveis.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16Q16 2 30 16Q16 30 2 16Z' fill='%23ede3de'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c0101a'/%3E%3Cellipse cx='16' cy='16' rx='1.6' ry='5' fill='%23000'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&family=UnifrakturMaguntia&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200..700&family=Space+Grotesk:wght@300..700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&family=UnifrakturMaguntia&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <canvas id="eye" aria-label="Olho em ASCII que segue o cursor"></canvas>
   <div id="fx" aria-hidden="true"></div>
   <div id="widgets"></div>
-  <button id="gear" type="button" title="Configurações (S)" aria-label="Configurações">✠</button>
   <aside id="panel" class="panel" hidden aria-label="Configurações"></aside>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <!-- núcleo -->
   <script src="js/core/util.js"></script>
   <script src="js/core/store.js"></script>
+  <script src="js/core/history.js"></script>
   <!-- olho -->
   <script src="js/eye/themes.js"></script>
   <script src="js/eye/shaders.js"></script>
@@ -31,6 +31,7 @@
   <script src="js/media/media.js"></script>
   <script src="js/media/lyrics.js"></script>
   <script src="js/media/spotify.js"></script>
+  <script src="js/media/audio-capture.js"></script>
   <!-- widgets -->
   <script src="js/widgets/manager.js"></script>
   <script src="js/widgets/clock.js"></script>
@@ -41,9 +42,11 @@
   <script src="js/widgets/lyrics.js"></script>
   <script src="js/widgets/visualizer.js"></script>
   <!-- interface -->
+  <script src="js/core/presets.js"></script>
   <script src="js/ui/panel.js"></script>
   <script src="js/ui/music-tab.js"></script>
-  <!-- Wallpaper Engine / Lively -->
+  <script src="js/ui/lyrics-full.js"></script>
+  <!-- Lively -->
   <script src="js/integrations/hosts.js"></script>
   <!-- boot -->
   <script src="js/main.js"></script>

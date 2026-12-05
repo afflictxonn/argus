@@ -1,7 +1,7 @@
 /* Widget: clima via Open-Meteo (gratuito, sem chave de API) */
 (function () {
   'use strict';
-  const V = window.Vigil;
+  const V = window.Argus;
 
   // Códigos WMO -> [ícone, descrição]
   const WMO = {
